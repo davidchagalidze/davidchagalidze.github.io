@@ -1,0 +1,100 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>ПЕЧЬ — гончарная мастерская</title>
+  <script type="module" crossorigin src="./assets/index-DyD6ikcA.js"></script>
+  <link rel="stylesheet" crossorigin href="./assets/index-CNfzRuap.css">
+</head>
+<body>
+  <div id="app">
+    <header class="top">
+      <div class="brand">
+        <h1 data-testid="title">ПЕЧЬ</h1>
+        <p data-testid="subtitle">гончарная мастерская перед ярмаркой</p>
+      </div>
+      <div class="hud">
+        <div class="chip"><span class="k" data-testid="hud-level-label">Уровень</span><b data-testid="hud-level">1</b></div>
+        <div class="chip"><span class="k">День</span><b><span data-testid="hud-day">1</span> / <span data-testid="hud-maxday">6</span></b></div>
+        <div class="chip"><span class="k">Деньги</span><b data-testid="hud-money">50</b></div>
+        <div class="chip"><span class="k">Репутация</span><b><span data-testid="hud-rep">0</span> / <span data-testid="hud-goal">27</span></b></div>
+        <div class="chip"><span class="k">Счёт</span><b data-testid="hud-score">0</b></div>
+        <div class="chip"><span class="k">Звёзды</span><b data-testid="hud-stars">0</b></div>
+      </div>
+    </header>
+
+    <main>
+      <section class="panel kiln">
+        <div class="panel-head">
+          <h2>Печь</h2>
+          <span class="muted" data-testid="hud-mood">обычный рынок ×1</span>
+        </div>
+        <div class="heat-row">
+          <div class="heat-num"><span data-testid="hud-heat">0</span><small> / <span data-testid="hud-cap">70</span> жара</small></div>
+          <div class="gauge" aria-label="жара">
+            <div class="gauge-fill" id="gauge-fill"></div>
+            <div class="gauge-window" id="gauge-window"></div>
+            <div class="gauge-ticks"><span>0</span><span>окно <b data-testid="hud-window">40–60</b></span></div>
+          </div>
+        </div>
+        <div class="stock-grid">
+          <div class="stock"><span class="k">Глина</span><b data-testid="hud-clay">0</b><button class="mini" data-testid="buy-clay">+1 · 2</button></div>
+          <div class="stock"><span class="k">Дрова</span><b data-testid="hud-wood">0</b><button class="mini" data-testid="buy-wood">+1 · 4</button></div>
+          <div class="stock"><span class="k">Глазурь</span><b data-testid="hud-glaze">0</b><button class="mini" data-testid="buy-glaze">+1 · 5</button></div>
+        </div>
+        <div class="rule-box">
+          <span class="k">Правило уровня</span>
+          <p data-testid="hud-rule">жара: окно [40,60] и её цена</p>
+        </div>
+      </section>
+
+      <section class="panel controls">
+        <div class="panel-head"><h2>Посадка</h2><span class="muted" id="formula-hint"></span></div>
+        <div class="fire-form">
+          <label>Изделие
+            <select id="fire-product" data-testid="fire-product"></select>
+          </label>
+          <label>Штук
+            <input id="fire-batch" data-testid="fire-batch" type="number" min="1" step="1" value="1" />
+          </label>
+          <label>Поленьев
+            <input id="fire-fuel" data-testid="fire-fuel" type="number" min="0" step="1" value="0" />
+          </label>
+          <label class="check"><input id="fire-glaze" data-testid="fire-glaze" type="checkbox" /> Глазурь</label>
+          <label id="retail-wrap" hidden>В розницу
+            <input id="fire-retail" data-testid="fire-retail" type="number" min="0" step="1" value="0" />
+          </label>
+        </div>
+        <div class="fire-preview" id="fire-preview"></div>
+        <div class="actions">
+          <button id="fire-btn" class="primary" data-testid="fire-btn">Жечь</button>
+          <button id="skip-btn" class="ghost" data-testid="skip-btn">Пропустить день</button>
+        </div>
+        <div class="panel-head sub"><h2>Апгрейды</h2><span class="muted">одна покупка в день</span></div>
+        <div class="upgrades" id="upgrades"></div>
+      </section>
+
+      <aside class="panel side">
+        <div class="panel-head"><h2>Смена</h2><span class="muted" data-testid="hud-commission">—</span></div>
+        <div class="result" id="day-result" data-testid="day-result">Первый день. Купи глину и дрова, поставь посадку.</div>
+        <div class="panel-head sub"><h2>Журнал</h2></div>
+        <ol class="log" id="log" data-testid="log"></ol>
+        <p class="help" data-testid="help">Покупай сырьё, ставь посадку и жги.</p>
+      </aside>
+    </main>
+
+    <div class="overlay hidden" id="overlay">
+      <div class="overlay-card">
+        <h2 id="overlay-title" data-testid="overlay-title"></h2>
+        <p id="overlay-sub" data-testid="overlay-sub"></p>
+        <div id="overlay-stars" class="big-stars" data-testid="overlay-stars"></div>
+        <div class="actions">
+          <button id="next-level" class="primary" data-testid="next-level">Следующий уровень</button>
+          <button id="restart-level" class="ghost" data-testid="restart-level">Заново</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</body>
+</html>
