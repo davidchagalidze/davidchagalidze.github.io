@@ -4,8 +4,8 @@
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title>ПЕЧЬ — гончарная мастерская</title>
-  <script type="module" crossorigin src="./assets/index-DyD6ikcA.js"></script>
-  <link rel="stylesheet" crossorigin href="./assets/index-CNfzRuap.css">
+  <script type="module" crossorigin src="./assets/index-CaAzqqIu.js"></script>
+  <link rel="stylesheet" crossorigin href="./assets/index-DK7RNS1r.css">
 </head>
 <body>
   <div id="app">
@@ -18,10 +18,11 @@
         <div class="chip"><span class="k" data-testid="hud-level-label">Уровень</span><b data-testid="hud-level">1</b></div>
         <div class="chip"><span class="k">День</span><b><span data-testid="hud-day">1</span> / <span data-testid="hud-maxday">6</span></b></div>
         <div class="chip"><span class="k">Деньги</span><b data-testid="hud-money">50</b></div>
-        <div class="chip"><span class="k">Репутация</span><b><span data-testid="hud-rep">0</span> / <span data-testid="hud-goal">27</span></b></div>
+        <div class="chip"><span class="k">Репутация</span><b><span data-testid="hud-rep">0</span> / <span data-testid="hud-goal">25</span></b></div>
         <div class="chip"><span class="k">Счёт</span><b data-testid="hud-score">0</b></div>
         <div class="chip"><span class="k">Звёзды</span><b data-testid="hud-stars">0</b></div>
       </div>
+      <button id="menu-btn" class="menu-button" data-testid="menu-btn" type="button" aria-label="Меню">⋮</button>
     </header>
 
     <main>
@@ -39,9 +40,9 @@
           </div>
         </div>
         <div class="stock-grid">
-          <div class="stock"><span class="k">Глина</span><b data-testid="hud-clay">0</b><button class="mini" data-testid="buy-clay">+1 · 2</button></div>
-          <div class="stock"><span class="k">Дрова</span><b data-testid="hud-wood">0</b><button class="mini" data-testid="buy-wood">+1 · 4</button></div>
-          <div class="stock"><span class="k">Глазурь</span><b data-testid="hud-glaze">0</b><button class="mini" data-testid="buy-glaze">+1 · 5</button></div>
+          <div class="stock"><span class="k">Глина</span><b data-testid="hud-clay">0</b><button class="mini" data-testid="buy-clay" type="button">+1 · 2</button></div>
+          <div class="stock"><span class="k">Дрова</span><b data-testid="hud-wood">0</b><button class="mini" data-testid="buy-wood" type="button">+1 · 4</button></div>
+          <div class="stock" id="glaze-stock"><span class="k">Глазурь</span><b data-testid="hud-glaze">0</b><button class="mini" data-testid="buy-glaze" type="button">+1 · 5</button></div>
         </div>
         <div class="rule-box">
           <span class="k">Правило уровня</span>
@@ -56,20 +57,20 @@
             <select id="fire-product" data-testid="fire-product"></select>
           </label>
           <label>Штук
-            <input id="fire-batch" data-testid="fire-batch" type="number" min="1" step="1" value="1" />
+            <span class="stepper"><button class="stepper-btn" type="button" data-testid="batch-minus" aria-label="Меньше изделий">−</button><input id="fire-batch" data-testid="fire-batch" type="number" min="1" step="1" value="1" /><button class="stepper-btn" type="button" data-testid="batch-plus" aria-label="Больше изделий">+</button></span>
           </label>
           <label>Поленьев
-            <input id="fire-fuel" data-testid="fire-fuel" type="number" min="0" step="1" value="0" />
+            <span class="stepper"><button class="stepper-btn" type="button" data-testid="fuel-minus" aria-label="Меньше поленьев">−</button><input id="fire-fuel" data-testid="fire-fuel" type="number" min="0" step="1" value="0" /><button class="stepper-btn" type="button" data-testid="fuel-plus" aria-label="Больше поленьев">+</button></span>
           </label>
-          <label class="check"><input id="fire-glaze" data-testid="fire-glaze" type="checkbox" /> Глазурь</label>
+          <label id="glaze-field" class="check"><input id="fire-glaze" data-testid="fire-glaze" type="checkbox" /> Глазурь</label>
           <label id="retail-wrap" hidden>В розницу
             <input id="fire-retail" data-testid="fire-retail" type="number" min="0" step="1" value="0" />
           </label>
         </div>
-        <div class="fire-preview" id="fire-preview"></div>
-        <div class="actions">
-          <button id="fire-btn" class="primary" data-testid="fire-btn">Жечь</button>
-          <button id="skip-btn" class="ghost" data-testid="skip-btn">Пропустить день</button>
+        <div class="fire-preview" id="fire-preview" data-testid="fire-preview"></div>
+        <div class="actions" id="action-bar">
+          <button id="fire-btn" class="primary" data-testid="fire-btn" type="button">Жечь</button>
+          <button id="skip-btn" class="ghost" data-testid="skip-btn" type="button">Пропустить день</button>
         </div>
         <div class="panel-head sub"><h2>Апгрейды</h2><span class="muted">одна покупка в день</span></div>
         <div class="upgrades" id="upgrades"></div>
@@ -90,8 +91,18 @@
         <p id="overlay-sub" data-testid="overlay-sub"></p>
         <div id="overlay-stars" class="big-stars" data-testid="overlay-stars"></div>
         <div class="actions">
-          <button id="next-level" class="primary" data-testid="next-level">Следующий уровень</button>
-          <button id="restart-level" class="ghost" data-testid="restart-level">Заново</button>
+          <button id="next-level" class="primary" data-testid="next-level" type="button">Следующий уровень</button>
+          <button id="restart-level" class="ghost" data-testid="restart-level" type="button">Заново</button>
+        </div>
+      </div>
+    </div>
+    <div class="overlay hidden" id="menu-overlay" data-testid="menu-overlay">
+      <div class="overlay-card">
+        <h2>Пауза</h2>
+        <p>Прогресс сохранён автоматически.</p>
+        <div class="actions">
+          <button id="menu-continue" class="primary" data-testid="menu-continue" type="button">Продолжить</button>
+          <button id="menu-restart" class="ghost" data-testid="menu-restart" type="button">Заново</button>
         </div>
       </div>
     </div>
