@@ -1,0 +1,426 @@
+<!DOCTYPE html>
+<html lang="en">
+	<head>
+		<meta charset="utf-8">
+		<meta name="viewport" content="width=device-width, user-scalable=no, initial-scale=1.0">
+		<title>ЗОНА</title>
+		<style>
+html, body, #canvas {
+	margin: 0;
+	padding: 0;
+	border: 0;
+}
+
+body {
+	color: white;
+	background-color: black;
+	overflow: hidden;
+	touch-action: none;
+}
+
+#canvas {
+	display: block;
+}
+
+#canvas:focus {
+	outline: none;
+}
+
+#status, #status-splash, #status-progress {
+	position: absolute;
+	left: 0;
+	right: 0;
+}
+
+#status, #status-splash {
+	top: 0;
+	bottom: 0;
+}
+
+#status {
+	background-color: #242424;
+	display: flex;
+	flex-direction: column;
+	justify-content: center;
+	align-items: center;
+	visibility: hidden;
+}
+
+#status-splash {
+	max-height: 100%;
+	max-width: 100%;
+	margin: auto;
+}
+
+#status-splash.show-image--false {
+	display: none;
+}
+
+#status-splash.fullsize--true {
+	height: 100%;
+	width: 100%;
+	object-fit: contain;
+}
+
+#status-splash.use-filter--false {
+	image-rendering: pixelated;
+}
+
+#status-progress, #status-notice {
+	display: none;
+}
+
+#status-progress {
+	bottom: 10%;
+	width: 50%;
+	margin: 0 auto;
+}
+
+#status-notice {
+	background-color: #5b3943;
+	border-radius: 0.5rem;
+	border: 1px solid #9b3943;
+	color: #e0e0e0;
+	font-family: 'Noto Sans', 'Droid Sans', Arial, sans-serif;
+	line-height: 1.3;
+	margin: 0 2rem;
+	overflow: hidden;
+	padding: 1rem;
+	text-align: center;
+	z-index: 1;
+}
+		</style>
+		<link id="-gd-engine-icon" rel="icon" type="image/png" href="index.icon.png" />
+<link rel="apple-touch-icon" href="index.apple-touch-icon.png"/>
+
+	
+<style id="zona-hud-style">
+  html,body{margin:0;height:100%;background:#0e1013;overflow:hidden;font-family:system-ui,-apple-system,'Segoe UI',Roboto,sans-serif}
+  #zona-hud{position:fixed;inset:0;pointer-events:none;color:#e8edf2;z-index:10;
+    --fs:clamp(13px,1.55vh,16px);--tap:clamp(44px,6vh,56px);--gap:clamp(6px,1vh,10px);
+    font-size:var(--fs);line-height:1.15}
+  #zona-hud .bar{position:absolute;display:flex;gap:var(--gap);flex-wrap:wrap}
+  #zona-hud #hud-top{left:12px;right:12px;top:10px}
+  #zona-hud #hud-bottom{left:12px;right:12px;bottom:12px;justify-content:flex-end}
+  #zona-hud .chip{background:rgba(14,18,22,.82);border:1px solid #2a333c;border-radius:10px;
+    padding:clamp(6px,1vh,9px) clamp(8px,1.2vw,11px);font-size:var(--fs);min-height:18px}
+  #zona-hud .chip b{color:#7fd0ff;font-weight:600}
+  #zona-hud .btn{pointer-events:auto;min-width:max(44px,9vh);min-height:var(--tap);padding:0 clamp(10px,1.6vw,14px);
+    border-radius:12px;border:1px solid #3a4753;background:#1a222a;color:#e8edf2;font-size:var(--fs);
+    cursor:pointer;touch-action:manipulation;-webkit-user-select:none;user-select:none}
+  #zona-hud .btn:active{background:#243040}
+  #zona-hud .btn[disabled]{opacity:.38;cursor:default}
+  #zona-hud .btn.wide{min-width:max(120px,16vh)}
+  #zona-hud .btn.danger{background:#3a1d1d;border-color:#6b3030}
+  #zona-hud .btn.good{background:#173327;border-color:#2e6a4c}
+  #zona-hud #modal{position:absolute;inset:0;display:none;place-items:center;background:rgba(6,8,10,.45)}
+  #zona-hud #modal.on{display:grid}
+  #zona-hud #modal .card{pointer-events:auto;background:#141a20;border:1px solid #43505c;border-radius:16px;
+    padding:18px 20px;max-width:min(520px,92vw);text-align:center}
+  #zona-hud #modal h3{margin:0 0 6px;font-size:calc(var(--fs) * 1.35)}
+  #zona-hud #modal p{margin:0 0 14px;color:#a9b6c2;font-size:var(--fs)}
+  #zona-hud #modal .row{display:flex;gap:var(--gap);justify-content:center;flex-wrap:wrap}
+  #zona-hud #confirm{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);display:none;gap:var(--gap);
+    background:#141a20;border:1px solid #43505c;border-radius:14px;padding:14px 16px;align-items:center;flex-wrap:wrap;
+    justify-content:center;max-width:92vw;font-size:var(--fs);box-shadow:0 8px 30px rgba(0,0,0,.55)}
+  #zona-hud #confirm.on{display:flex}
+  #zona-hud #bag,#zona-hud #detector{position:absolute;right:12px;top:64px;width:320px;max-height:60vh;overflow:auto;
+    background:rgba(14,18,22,.94);border:1px solid #2a333c;border-radius:12px;padding:10px 12px;display:none;pointer-events:auto;
+    font-size:var(--fs)}
+  #zona-hud #bag.on,#zona-hud #detector.on{display:block}
+  #zona-hud #bag ul{list-style:none;margin:6px 0 0;padding:0}
+  #zona-hud #bag li{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:6px 0;
+    border-bottom:1px solid #202831;font-size:var(--fs)}
+  #zona-hud #bag .drop{min-width:44px;min-height:44px;border-radius:10px;border:1px solid #6b3030;background:#2a1717;
+    color:#f3d7d7;font-size:calc(var(--fs) * .85)}
+  #zona-hud #bag .drop[disabled]{opacity:.35}
+  #zona-hud #result{position:absolute;inset:0;display:none;place-items:center;background:rgba(6,8,10,.45);pointer-events:auto}
+  #zona-hud #result.on{display:grid}
+  #zona-hud #result .card{background:#141a20;border:1px solid #43505c;border-radius:16px;padding:22px 26px;
+    max-width:min(640px,92vw);text-align:center}
+  #zona-hud #result code{display:block;margin:10px 0;padding:10px;background:#0b0f13;border-radius:8px;
+    font-size:calc(var(--fs) * .85);word-break:break-all;color:#9fe8c4}
+  /* узкий экран: второстепенные подробности чипов уходят, кнопки не раздуваются вvh */
+  @media (max-width:560px){
+    #zona-hud .chip .opt{display:none}
+    #zona-hud .btn{min-width:44px;padding:0 10px}
+    #zona-hud #bag,#zona-hud #detector{left:12px;right:12px;width:auto}
+  }
+  @media (orientation:portrait){
+    #zona-hud #hud-bottom{justify-content:center}
+  }
+</style>
+</head>
+	<body>
+		<canvas id="canvas">
+			Your browser does not support the canvas tag.
+		</canvas>
+
+		<noscript>
+			Your browser does not support JavaScript.
+		</noscript>
+
+		<div id="status">
+			<img id="status-splash" class="show-image--true fullsize--true use-filter--true" src="index.png" alt="">
+			<progress id="status-progress"></progress>
+			<div id="status-notice"></div>
+		</div>
+
+		<script src="index.js"></script>
+		<script>
+const GODOT_CONFIG = {"args":[],"canvasResizePolicy":2,"emscriptenPoolSize":8,"ensureCrossOriginIsolationHeaders":true,"executable":"index","experimentalVK":false,"fileSizes":{"index.pck":64996,"index.wasm":32012415},"focusCanvas":true,"gdextensionLibs":[],"godotPoolSize":4};
+const GODOT_THREADS_ENABLED = false;
+const engine = new Engine(GODOT_CONFIG);
+
+(function () {
+	const statusOverlay = document.getElementById('status');
+	const statusProgress = document.getElementById('status-progress');
+	const statusNotice = document.getElementById('status-notice');
+
+	let initializing = true;
+	let statusMode = '';
+
+	function setStatusMode(mode) {
+		if (statusMode === mode || !initializing) {
+			return;
+		}
+		if (mode === 'hidden') {
+			statusOverlay.remove();
+			initializing = false;
+			return;
+		}
+		statusOverlay.style.visibility = 'visible';
+		statusProgress.style.display = mode === 'progress' ? 'block' : 'none';
+		statusNotice.style.display = mode === 'notice' ? 'block' : 'none';
+		statusMode = mode;
+	}
+
+	function setStatusNotice(text) {
+		while (statusNotice.lastChild) {
+			statusNotice.removeChild(statusNotice.lastChild);
+		}
+		const lines = text.split('\n');
+		lines.forEach((line) => {
+			statusNotice.appendChild(document.createTextNode(line));
+			statusNotice.appendChild(document.createElement('br'));
+		});
+	}
+
+	function displayFailureNotice(err) {
+		console.error(err);
+		if (err instanceof Error) {
+			setStatusNotice(err.message);
+		} else if (typeof err === 'string') {
+			setStatusNotice(err);
+		} else {
+			setStatusNotice('An unknown error occurred.');
+		}
+		setStatusMode('notice');
+		initializing = false;
+	}
+
+	const missing = Engine.getMissingFeatures({
+		threads: GODOT_THREADS_ENABLED,
+	});
+
+	if (missing.length !== 0) {
+		if (GODOT_CONFIG['serviceWorker'] && GODOT_CONFIG['ensureCrossOriginIsolationHeaders'] && 'serviceWorker' in navigator) {
+			let serviceWorkerRegistrationPromise;
+			try {
+				serviceWorkerRegistrationPromise = navigator.serviceWorker.getRegistration();
+			} catch (err) {
+				serviceWorkerRegistrationPromise = Promise.reject(new Error('Service worker registration failed.'));
+			}
+			// There's a chance that installing the service worker would fix the issue
+			Promise.race([
+				serviceWorkerRegistrationPromise.then((registration) => {
+					if (registration != null) {
+						return Promise.reject(new Error('Service worker already exists.'));
+					}
+					return registration;
+				}).then(() => engine.installServiceWorker()),
+				// For some reason, `getRegistration()` can stall
+				new Promise((resolve) => {
+					setTimeout(() => resolve(), 2000);
+				}),
+			]).then(() => {
+				// Reload if there was no error.
+				window.location.reload();
+			}).catch((err) => {
+				console.error('Error while registering service worker:', err);
+			});
+		} else {
+			// Display the message as usual
+			const missingMsg = 'Error\nThe following features required to run Godot projects on the Web are missing:\n';
+			displayFailureNotice(missingMsg + missing.join('\n'));
+		}
+	} else {
+		setStatusMode('progress');
+		engine.startGame({
+			'onProgress': function (current, total) {
+				if (current > 0 && total > 0) {
+					statusProgress.value = current;
+					statusProgress.max = total;
+				} else {
+					statusProgress.removeAttribute('value');
+					statusProgress.removeAttribute('max');
+				}
+			},
+		}).then(() => {
+			setStatusMode('hidden');
+		}, displayFailureNotice);
+	}
+}());
+		</script>
+	
+<div id="zona-hud">
+  <div class="bar" id="hud-top">
+    <div class="chip" id="hud-loc">—</div>
+    <div class="chip" id="hud-hp">HP —</div>
+    <div class="chip" id="hud-dose">доза —</div>
+    <div class="chip" id="hud-weight">вес —</div>
+    <div class="chip" id="hud-time">время —</div>
+    <div class="chip" id="hud-order">заказ —</div>
+    <div class="chip" id="hud-ammo">патроны —</div>
+  </div>
+
+  <div id="modal">
+    <div class="card">
+      <h3 id="modal-title">Встреча</h3>
+      <p id="modal-sub">Выбери реакцию. Удержание по цели = бой, двойной тап = укрытие.</p>
+      <div class="row">
+        <button class="btn" id="btn-hide" data-act="hide">Укрытие</button>
+        <button class="btn" id="btn-fight" data-act="fight">Бой</button>
+        <button class="btn" id="btn-flee" data-act="flee">Отход</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="confirm">
+    <span>Выйти из рейда? Лут зачислится.</span>
+    <button class="btn good" id="btn-confirm-exit" data-act="confirm_exit">Уйти</button>
+    <button class="btn" id="btn-cancel-exit" data-act="cancel_exit">Остаться</button>
+  </div>
+
+  <div id="bag">
+    <b>Рюкзак</b> <span id="bag-sum"></span>
+    <ul id="bag-list"></ul>
+  </div>
+
+  <div id="detector">
+    <b>Детектор</b>
+    <div id="detector-body" style="color:#a9b6c2;margin-top:6px"></div>
+  </div>
+
+  <div id="result">
+    <div class="card">
+      <h3 id="result-title">Рейд окончен</h3>
+      <p id="result-sub"></p>
+      <code id="result-sig"></code>
+      <button class="btn wide" id="btn-restart" data-act="restart">Новый рейд</button>
+    </div>
+  </div>
+
+  <div class="bar" id="hud-bottom">
+    <button class="btn" id="btn-medkit" data-act="medkit">Аптечка <span id="medkits">3</span></button>
+    <button class="btn" id="btn-detector" data-act="detector">Детектор</button>
+    <button class="btn" id="btn-bag" data-act="bag">Рюкзак</button>
+    <button class="btn" id="btn-pause" data-act="pause">Пауза</button>
+    <button class="btn danger wide" id="btn-leave" data-act="leave">Уйти из рейда</button>
+  </div>
+</div>
+
+<script id="zona-hud-js">
+window.__T = window.__T || {};
+window.__Zona = {
+  _bag: false, _det: false,
+  hud(s) {
+    window.__T = s;
+    const $ = (id) => document.getElementById(id);
+    const num = (x, d) => Number(x).toFixed(d === undefined ? 1 : d);
+    const opt = (x) => '<span class="opt">' + x + '</span>';
+    const ru = {hide:'укрытие', fight:'бой', flee:'отход'};
+    $('hud-loc').innerHTML = '<b>' + s.loc + '</b> · кольцо ' + (s.ring + 1) + '/' + s.nring +
+      opt(' · набор ' + s.tiers.join(''));
+    $('hud-hp').innerHTML = 'HP <b>' + num(s.hp, 0) + '</b>';
+    $('hud-dose').innerHTML = 'доза <b>' + num(s.dose, 1) + '</b>' + opt(' мЗв');
+    $('hud-weight').innerHTML = 'вес <b>' + num(s.weight) + '</b>' + opt(' / ' + num(s.capacity));
+    const left = Math.max(0, s.budgetS - s.timeS);
+    const storm = Math.max(0, s.stormFromS - s.timeS);
+    $('hud-time').innerHTML = 'время <b>' + num(s.timeS, 0) + '</b> с' +
+      opt(' · гроза через ' + num(storm, 0) + ' с · до закрытия ' + num(left, 0));
+    $('hud-order').innerHTML = 'заказ <b>' + (s.order ? 'есть' : 'нет') + '</b>' +
+      opt(' · ' + Math.round(s.value) + ' / ' + Math.round(s.quota) + ' ₽');
+    $('hud-ammo').innerHTML = 'патроны <b>' + s.ammo + '</b>' + opt(' · аптечки <b>' + s.medkits + '</b>');
+    $('medkits').textContent = s.medkits;
+    $('btn-medkit').disabled = s.medkits <= 0 || s.done;
+    $('btn-leave').disabled = s.ring !== 0 || s.done;
+    $('modal').classList.toggle('on', !!s.modal && !s.done);
+    if (s.modal) {
+      $('modal-title').textContent = s.modal === 'mutant' ? 'Мутант' : 'Мародёры';
+      $('modal-sub').textContent = 'Рекомендация пилота: ' + (ru[s.modalRec] || s.modalRec);
+    }
+    $('confirm').classList.toggle('on', !!s.confirmExit && !s.done);
+    $('bag').classList.toggle('on', !!this._bag && !s.done);
+    $('detector').classList.toggle('on', !!this._det && !s.done);
+    if (this._bag) this.renderBag(s);
+    if (this._det) {
+      $('detector-body').textContent = 'радиус ' + num(s.detRadius) + ' м · обход аномалий: ' +
+        (s.anomalyAvoid ? 'да' : 'нет') + ' · порог детектора обязателен на Эпицентре';
+    }
+    $('result').classList.toggle('on', !!s.done);
+    if (s.done) {
+      $('result-title').textContent = s.win ? 'Рейд удался' : 'Рейд провален';
+      $('result-sub').textContent = ({extracted:'вынес лут', killed:'убит', zone_closed:'зона закрылась',
+        decisions_cap:'лимит решений', stuck:'застрял'}[s.reason] || s.reason) +
+        ' · решений ' + s.decisions + ' · ' + Math.round(s.value) + ' ₽ · ' + num(s.weight) + ' кг';
+      $('result-sig').textContent = s.sig;
+    }
+  },
+  // сколько экрана реально занято HUD: сцена вычитает это из окна, чтобы карта
+  // не уезжала под чипы. Возвращаем CSS-пиксели, сцена умножает на dpr (вьюпорт Godot в них).
+  safe() {
+    const t = document.getElementById('hud-top').getBoundingClientRect();
+    const b = document.getElementById('hud-bottom').getBoundingClientRect();
+    const l = document.getElementById('hud-loc').getBoundingClientRect();
+    return {
+      top: Math.max(0, t.bottom), bottom: Math.max(0, window.innerHeight - b.top),
+      left: 0, right: 0, dpr: window.devicePixelRatio || 1,
+      chipFont: parseFloat(getComputedStyle(document.getElementById('hud-loc')).fontSize),
+      tail: Math.max(0, window.innerHeight - l.right),
+    };
+  },
+  renderBag(s) {
+    const list = document.getElementById('bag-list');
+    if (!list) return;
+    list.innerHTML = (s.items || []).map((it, i) =>
+      '<li><span>' + it.name + ' · ' + it.value + '₽ · ' + it.kg + 'кг</span>' +
+      '<button class="drop" data-idx="' + i + '"' + (it.order ? ' disabled' : '') + '>выбр.</button></li>'
+    ).join('') || '<li>пусто</li>';
+    document.getElementById('bag-sum').textContent = Number(s.weight).toFixed(1) + ' кг';
+  },
+  plan() { return (window.__T && window.__T.plan) || {}; },
+  state() { return window.__T; },
+  act(name, arg) {
+    if (window.__zonaAction) window.__zonaAction(name, arg === undefined ? '' : String(arg));
+  }
+};
+document.addEventListener('DOMContentLoaded', () => {
+  document.querySelectorAll('[data-act]').forEach((el) => {
+    el.addEventListener('click', (ev) => {
+      ev.preventDefault(); ev.stopPropagation();
+      const act = el.dataset.act;
+      if (act === 'bag') window.__Zona._bag = !window.__Zona._bag;
+      if (act === 'detector') window.__Zona._det = !window.__Zona._det;
+      window.__Zona.act(act, el.dataset.idx || '');
+    });
+  });
+  document.getElementById('bag-list').addEventListener('click', (ev) => {
+    const b = ev.target.closest('.drop');
+    if (b && !b.disabled) { ev.preventDefault(); ev.stopPropagation(); window.__Zona.act('drop', b.dataset.idx); }
+  });
+});
+</script>
+</body>
+</html>
+
