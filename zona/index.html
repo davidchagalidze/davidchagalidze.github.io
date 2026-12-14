@@ -97,10 +97,15 @@ body {
 <style id="zona-hud-style">
   html,body{margin:0;height:100%;background:#0e1013;overflow:hidden;font-family:system-ui,-apple-system,'Segoe UI',Roboto,sans-serif}
   #zona-hud{position:fixed;inset:0;pointer-events:none;color:#e8edf2;z-index:10;
-    --fs:clamp(13px,1.55vh,16px);--tap:clamp(44px,6vh,56px);--gap:clamp(6px,1vh,10px);
+    --fs:clamp(14px,1.55vh,16px);--tap:clamp(44px,6vh,56px);--gap:clamp(6px,1vh,10px);
     font-size:var(--fs);line-height:1.15}
   #zona-hud .bar{position:absolute;display:flex;gap:var(--gap);flex-wrap:wrap}
   #zona-hud #hud-top{left:12px;right:12px;top:10px}
+  #zona-hud #hud-goal,#zona-hud #hud-tutorial{box-sizing:border-box;width:max-content;max-width:min(520px,calc(100vw - 24px));
+    border-radius:10px;padding:5px 8px;line-height:1.08}
+  #zona-hud #hud-goal{position:absolute;left:12px;right:12px;top:62px;background:rgba(14,18,22,.92);border:1px solid #40505a;border-left:4px solid #57a6d8;
+    color:#e4d9c6;box-shadow:0 4px 14px rgba(0,0,0,.28)}
+  #zona-hud #hud-tutorial{position:absolute;left:12px;right:12px;top:112px;background:rgba(14,18,22,.88);border:1px solid #3b474f;color:#e4d9c6}
   #zona-hud #hud-bottom{left:12px;right:12px;bottom:12px;justify-content:flex-end}
   #zona-hud .chip{background:rgba(14,18,22,.82);border:1px solid #2a333c;border-radius:10px;
     padding:clamp(6px,1vh,9px) clamp(8px,1.2vw,11px);font-size:var(--fs);min-height:18px}
@@ -113,7 +118,7 @@ body {
   #zona-hud .btn.wide{min-width:max(120px,16vh)}
   #zona-hud .btn.danger{background:#3a1d1d;border-color:#6b3030}
   #zona-hud .btn.good{background:#173327;border-color:#2e6a4c}
-  #zona-hud.at-base #hud-top,#zona-hud.at-base #hud-bottom,#zona-hud.at-base #modal,#zona-hud.at-base #confirm,#zona-hud.at-base #bag,#zona-hud.at-base #detector,#zona-hud.at-base #result{display:none}
+  #zona-hud.at-base #hud-top,#zona-hud.at-base #hud-goal,#zona-hud.at-base #hud-tutorial,#zona-hud.at-base #hud-bottom,#zona-hud.at-base #modal,#zona-hud.at-base #confirm,#zona-hud.at-base #bag,#zona-hud.at-base #detector,#zona-hud.at-base #result{display:none}
   #zona-hud #base{position:absolute;inset:0;overflow:auto;display:none;pointer-events:auto;background:rgba(9,12,16,.96);padding:12px;box-sizing:border-box}
   #zona-hud.at-base #base{display:block}
   #zona-hud #base .card{width:min(920px,calc(100vw - 24px));max-height:calc(100vh - 24px);overflow:auto;margin:0 auto;background:#141a20;border:1px solid #43505c;border-radius:16px;padding:clamp(14px,2vw,24px);box-sizing:border-box}
@@ -122,6 +127,11 @@ body {
   #zona-hud #base .stats,#zona-hud #base .base-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
   #zona-hud #base .stat,#zona-hud #base .section{background:#0e1318;border:1px solid #2a333c;border-radius:12px;padding:10px}
   #zona-hud #base .stat b{color:#7fd0ff}
+  #zona-hud #base .money{grid-column:1/-1;background:#172b32;border:2px solid #57a6d8;border-radius:14px;padding:12px 16px;font-size:calc(var(--fs) * 1.15)}
+  #zona-hud #base .money strong{display:block;color:#fff;font-size:calc(var(--fs) * 2.2);line-height:1.15}
+  #zona-hud #base .available .upgrade{grid-template-columns:1fr minmax(150px,auto)}
+  #zona-hud #base .available button:not([disabled]){background:#17603f;border-color:#41a875;font-weight:700}
+  #zona-hud #base .available button[disabled]{opacity:.85;color:#d4d8dc;background:#242a30}
   #zona-hud #base ul{list-style:none;padding:0;margin:6px 0;max-height:180px;overflow:auto}
   #zona-hud #base li{padding:5px 0;border-bottom:1px solid #202831}
   #zona-hud #base .upgrade{display:grid;grid-template-columns:1fr auto;align-items:center;gap:8px;padding:7px 0;border-bottom:1px solid #202831}
@@ -129,13 +139,16 @@ body {
   #zona-hud #base select{min-height:var(--tap);min-width:180px;border-radius:10px;padding:0 10px;background:#0e1318;color:#e8edf2;border:1px solid #3a4753;font-size:var(--fs)}
   #zona-hud #base .notice{color:#ffd27f;min-height:1.3em;margin:8px 0}
   #zona-hud #base .go{min-width:180px}
-  #zona-hud #base .muted{color:#9ba7b1;font-size:calc(var(--fs) * .9)}
+  #zona-hud #base .muted{color:#9ba7b1;font-size:max(14px,calc(var(--fs) * .9))}
   #zona-hud #modal{position:absolute;inset:0;display:none;place-items:center;background:rgba(6,8,10,.45)}
   #zona-hud #modal.on{display:grid}
   #zona-hud #modal .card{pointer-events:auto;background:#141a20;border:1px solid #43505c;border-radius:16px;
     padding:18px 20px;max-width:min(520px,92vw);text-align:center}
+  #zona-hud #threat-art{display:flex;justify-content:center;margin:2px auto 8px;min-height:84px}
+  #zona-hud #threat-art svg{width:128px;height:92px;filter:drop-shadow(0 5px 5px rgba(0,0,0,.55))}
   #zona-hud #modal h3{margin:0 0 6px;font-size:calc(var(--fs) * 1.35)}
   #zona-hud #modal p{margin:0 0 14px;color:#a9b6c2;font-size:var(--fs)}
+  #zona-hud #modal #modal-sub{color:#f4d18a;font-weight:700;min-height:1.4em}
   #zona-hud #modal .row{display:flex;gap:var(--gap);justify-content:center;flex-wrap:wrap}
   #zona-hud #confirm{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);display:none;gap:var(--gap);
     background:#141a20;border:1px solid #43505c;border-radius:14px;padding:14px 16px;align-items:center;flex-wrap:wrap;
@@ -189,7 +202,7 @@ body {
 
 		<script src="index.js"></script>
 		<script>
-const GODOT_CONFIG = {"args":[],"canvasResizePolicy":2,"emscriptenPoolSize":8,"ensureCrossOriginIsolationHeaders":true,"executable":"index","experimentalVK":false,"fileSizes":{"index.pck":88216,"index.wasm":32012415},"focusCanvas":true,"gdextensionLibs":[],"godotPoolSize":4};
+const GODOT_CONFIG = {"args":[],"canvasResizePolicy":2,"emscriptenPoolSize":8,"ensureCrossOriginIsolationHeaders":true,"executable":"index","experimentalVK":false,"fileSizes":{"index.pck":95656,"index.wasm":32012415},"focusCanvas":true,"gdextensionLibs":[],"godotPoolSize":4};
 const GODOT_THREADS_ENABLED = false;
 const engine = new Engine(GODOT_CONFIG);
 
@@ -304,10 +317,13 @@ const engine = new Engine(GODOT_CONFIG);
     <div class="chip" id="hud-order">заказ —</div>
     <div class="chip" id="hud-ammo">патроны —</div>
   </div>
+  <div id="hud-goal" role="status">Заказ: предмет последнего кольца + квота, затем вернись на базу.</div>
+  <div id="hud-tutorial" role="status">Первое действие: нажми на подсвеченный ящик.</div>
 
   <div id="modal">
     <div class="card">
       <h3 id="modal-title">Встреча</h3>
+      <div id="threat-art" aria-label="Силуэт угрозы"></div>
       <p id="modal-sub">Выбери реакцию. Удержание по цели = бой, двойной тап = укрытие.</p>
       <div class="row">
         <button class="btn" id="btn-hide" data-act="hide">Укрытие</button>
@@ -333,11 +349,13 @@ const engine = new Engine(GODOT_CONFIG);
     <div id="detector-body" style="color:#a9b6c2;margin-top:6px"></div>
   </div>
 
-  <div id="base" aria-label="База между рейдами">
+  <div id="base">
     <div class="card">
       <h2>База · <span id="base-round">рейд 0</span></h2>
+      <div id="raid-result" class="section" role="status" style="margin:8px 0;color:#ffe0a0"></div>
       <div id="base-message" class="notice" role="status"></div>
       <div id="base-stats" class="stats"></div>
+      <div id="base-mission" class="section" style="margin:8px 0;color:#e4d9c6"></div>
       <div class="base-grid">
         <section class="section">
           <h3>Склад</h3>
@@ -345,20 +363,9 @@ const engine = new Engine(GODOT_CONFIG);
           <ul id="stash-list"></ul>
           <button class="btn good wide" id="btn-base-sell" data-meta-act="sell">Продать лут</button>
         </section>
-        <section class="section">
-          <h3>Апгрейды</h3>
+        <section class="section available">
+          <h3>Доступно сейчас</h3>
           <div id="upgrade-list"></div>
-        </section>
-        <section class="section">
-          <h3>Лечение и ремонт</h3>
-          <div class="actions">
-            <button class="btn" id="btn-base-heal" data-meta-act="heal">Вылечить дозу</button>
-            <button class="btn" id="btn-base-repair" data-meta-act="repair">Ремонт комплекта</button>
-          </div>
-          <div class="actions">
-            <button class="btn" id="btn-base-ammo" data-meta-act="ammo">Патроны · пачка</button>
-            <button class="btn" id="btn-base-medkit" data-meta-act="medkit_buy">Аптечка</button>
-          </div>
         </section>
         <section class="section">
           <h3>Следующий рейд</h3>
@@ -398,7 +405,7 @@ const engine = new Engine(GODOT_CONFIG);
 <script id="zona-hud-js">
 window.__T = window.__T || {};
 window.__Zona = {
-  _bag: false, _det: false,
+  _bag: false, _det: false, _modalKey: '', _warningStartedAt: 0, _warningUntil: 0, _warningTimer: 0,
   loadMeta() {
     try { return localStorage.getItem('zona-save-v1.tmp') || localStorage.getItem('zona-save-v1') || ''; }
     catch (_) { return ''; }
@@ -418,25 +425,76 @@ window.__Zona = {
     const ru = {hide:'укрытие', fight:'бой', flee:'отход'};
     $('zona-hud').classList.toggle('at-base', !!s.atBase);
     this.renderBase(s);
-    $('hud-loc').innerHTML = '<b>' + s.loc + '</b> · кольцо ' + (s.ring + 1) + '/' + s.nring +
-      opt(' · набор ' + s.tiers.join(''));
-    $('hud-hp').innerHTML = 'HP <b>' + num(s.hp, 0) + '</b>';
+    const locName = {dump:'Свалка',plant:'Завод',hospital:'Больница',epicenter:'Эпицентр'}[s.loc] || s.loc;
+    $('hud-loc').innerHTML = '<b>' + locName + '</b> · кольцо ' + (s.ring + 1) + '/' + s.nring;
+    $('hud-hp').innerHTML = 'здоровье <b>' + num(s.hp, 0) + '</b>';
     $('hud-dose').innerHTML = 'доза <b>' + num(s.dose, 1) + '</b>' + opt(' мЗв');
     $('hud-weight').innerHTML = 'вес <b>' + num(s.weight) + '</b>' + opt(' / ' + num(s.capacity));
     const left = Math.max(0, s.budgetS - s.timeS);
     const storm = Math.max(0, s.stormFromS - s.timeS);
     $('hud-time').innerHTML = 'время <b>' + num(s.timeS, 0) + '</b> с' +
       opt(' · гроза через ' + num(storm, 0) + ' с · до закрытия ' + num(left, 0));
-    $('hud-order').innerHTML = 'заказ <b>' + (s.order ? 'есть' : 'нет') + '</b>' +
-      opt(' · ' + Math.round(s.value) + ' / ' + Math.round(s.quota) + ' ₽');
+    $('hud-order').innerHTML = 'заказ <b>' + (s.order ? 'предмет есть' : 'нужен предмет последнего кольца') + '</b>' +
+      opt(' · квота ' + Math.round(s.value) + ' / ' + Math.round(s.quota) + ' ₽');
     $('hud-ammo').innerHTML = 'патроны <b>' + s.ammo + '</b>' + opt(' · аптечки <b>' + s.medkits + '</b>');
+    const goal = $('hud-goal');
+    const noiseHint = Number(s.noise || 0) >= 1.6 ? ' · ШУМНО: укройся или уходи' : '';
+    goal.textContent = 'ЦЕЛЬ: предмет последнего кольца + квота, затем выход. Первые 60 с: 0–10 ящик; 10–20 цена/вес; 20–30 глубже/назад; 30–40 доза/угроза; 40–50 обход/укрытие; 50–60 предмет + квота → выход. Угрозы видны заранее: аномалия · радиус 2,1 м; мутант · ≤30 м; мародёр · ≤12 м.' + noiseHint;
+    const hint = $('hud-tutorial');
+    const step = Math.min(Number(s.decisions || 0), 5);
+    if (s.modal === 'mutant') hint.textContent = 'МУТАНТ · согбенный силуэт / длинные руки · выбор до следующего действия: укрыться, драться или отступить.';
+    else if (s.modal === 'marauder') hint.textContent = 'МАРОДЁРЫ · прямой силуэт / ствол / янтарный прицел · укрытие, бой или отход.';
+    else if (step === 0) hint.textContent = 'ШАГ 1 / 6 · нажми на подсвеченный ящик.';
+    else if (step === 1) hint.textContent = 'ШАГ 2 / 6 · лут добавляет цену и вес; тяжёлый груз замедляет возврат.';
+    else if (step === 2) hint.textContent = 'ШАГ 3 / 6 · синий маркер — глубже к заказу; зелёный портал — выход на базу.';
+    else if (step === 3) hint.textContent = 'ШАГ 4 / 6 · мутант виден до 30 м; красный круг аномалии — обойти за 2,1 м.';
+    else if (step === 4) hint.textContent = 'ШАГ 5 / 6 · угроза: укрыться, драться или отступить; аномалию обойди.';
+    else if (s.order && s.value >= s.quota) hint.textContent = 'ШАГ 6 / 6 · цель выполнена. Сверь здоровье, дозу, вес, время и путь назад.';
+    else hint.textContent = 'ШАГ 6 / 6 · нужны заказной предмет и квота; следи за здоровьем, дозой, весом и временем.';
+    const topRect = $('hud-top').getBoundingClientRect();
+    goal.style.top = Math.ceil(topRect.bottom + 6) + 'px';
+    hint.style.top = Math.ceil(goal.getBoundingClientRect().bottom + 6) + 'px';
     $('medkits').textContent = s.medkits;
     $('btn-medkit').disabled = s.medkits <= 0 || s.done;
     $('btn-leave').disabled = s.ring !== 0 || s.done;
     $('modal').classList.toggle('on', !!s.modal && !s.done);
     if (s.modal) {
-      $('modal-title').textContent = s.modal === 'mutant' ? 'Мутант' : 'Мародёры';
-      $('modal-sub').textContent = 'Рекомендация пилота: ' + (ru[s.modalRec] || s.modalRec);
+      const isAnomaly = s.modal === 'anomaly';
+      const threatTitle = isAnomaly ? 'Аномалия · опасное пятно' : (s.modal === 'mutant' ? 'Мутант · близкий контакт' : 'Мародёры · группа с оружием');
+      const threatDistance = isAnomaly ? 'радиус 2,1 м' : (s.modal === 'mutant' ? 'до 30 м' : 'до 12 м');
+      $('modal-title').textContent = threatTitle;
+      $('btn-hide').textContent = isAnomaly ? 'Отступить' : 'Укрытие';
+      $('btn-fight').textContent = isAnomaly ? 'Продолжить' : 'Бой';
+      $('btn-flee').hidden = isAnomaly;
+      const modalKey = s.modal + ':' + Number(s.decisions || 0);
+      if (this._modalKey !== modalKey) {
+        this._modalKey = modalKey;
+        this._warningStartedAt = performance.now();
+        this._warningUntil = this._warningStartedAt + 800;
+        ['hide', 'fight', 'flee'].forEach((a) => { const b = $('btn-' + a); if (b) b.disabled = true; });
+        clearInterval(this._warningTimer);
+        $('modal-sub').textContent = isAnomaly
+          ? 'ГРАНИЦА ОПАСНОГО ПЯТНА · ' + threatDistance + ' · окно до эффекта 0,8 с'
+          : 'СИЛУЭТ ВИДЕН · ' + threatDistance + ' · предударное предупреждение 0,8 с';
+        this._warningTimer = setInterval(() => {
+          const left = Math.max(0, this._warningUntil - performance.now());
+          ['hide', 'fight', 'flee'].forEach((a) => { const b = $('btn-' + a); if (b) b.disabled = left > 0; });
+          if (left <= 0) clearInterval(this._warningTimer);
+          $('modal-sub').textContent = left > 0
+            ? (isAnomaly ? 'ГРАНИЦА ПЯТНА · ' + threatDistance + ' · окно 0,8 с' : 'СИЛУЭТ ВИДЕН · ' + threatDistance + ' · окно 0,8 с') + ' · действие через ' + (left / 1000).toFixed(1) + ' с'
+            : (isAnomaly ? 'АНОМАЛИЯ · можно отступить или пройти через пятно' : 'ДО УРОНА · рекомендация: ' + (ru[s.modalRec] || s.modalRec) + ' · укрытие, бой или отход');
+        }, 50);
+      }
+      $('threat-art').innerHTML = isAnomaly
+        ? '<svg viewBox="0 0 128 92" role="img" aria-label="Пульсирующее поле аномалии с границей поражения"><circle cx="64" cy="47" r="34" fill="#d95d4f" fill-opacity=".22" stroke="#ff8b70" stroke-width="4"/><path d="M39 52 L53 44 L58 50 L68 34 L76 48 L89 42" fill="none" stroke="#e4d9c6" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/><circle cx="64" cy="47" r="5" fill="#ffe0a0"/></svg>'
+        : (s.modal === 'mutant'
+          ? '<svg viewBox="0 0 128 92" role="img" aria-label="Согбенный мутант с длинными руками"><ellipse cx="63" cy="82" rx="39" ry="7" fill="#080b0d"/><path d="M54 38 L76 25 L91 40 L84 62 L63 69 L48 55Z" fill="#8f4945" stroke="#d95d4f" stroke-width="4"/><circle cx="84" cy="21" r="11" fill="#d95d4f"/><path d="M53 45 L29 64 L13 78 M81 43 L101 61 L117 77" fill="none" stroke="#d95d4f" stroke-width="8" stroke-linecap="round"/><path d="M59 65 L46 82 M74 62 L83 82" fill="none" stroke="#59615f" stroke-width="9" stroke-linecap="round"/><circle cx="88" cy="19" r="2" fill="#e4d9c6"/></svg>'
+          : '<svg viewBox="0 0 128 92" role="img" aria-label="Прямой мародёр с направленным стволом"><ellipse cx="49" cy="82" rx="29" ry="7" fill="#080b0d"/><circle cx="48" cy="18" r="10" fill="#e4d9c6"/><path d="M36 32 L58 32 L66 59 L31 59Z" fill="#57a6d8" stroke="#e4d9c6" stroke-width="2"/><path d="M39 58 L34 82 M57 58 L62 82 M36 37 L21 54 M59 37 L76 46" fill="none" stroke="#57a6d8" stroke-width="8" stroke-linecap="round"/><path d="M73 45 L101 30 L123 30" fill="none" stroke="#e4d9c6" stroke-width="5" stroke-linecap="square"/><path d="M102 30 L124 30" stroke="#c49a55" stroke-width="3"/><circle cx="124" cy="30" r="4" fill="#c49a55"/><rect x="37" y="34" width="10" height="18" rx="2" fill="#c49a55"/></svg>');
+    } else {
+      this._modalKey = '';
+      clearInterval(this._warningTimer);
+      this._warningTimer = 0;
+      $('threat-art').innerHTML = '';
     }
     $('confirm').classList.toggle('on', !!s.confirmExit && !s.done);
     $('bag').classList.toggle('on', !!this._bag && !s.done);
@@ -461,8 +519,9 @@ window.__Zona = {
     const t = document.getElementById('hud-top').getBoundingClientRect();
     const b = document.getElementById('hud-bottom').getBoundingClientRect();
     const l = document.getElementById('hud-loc').getBoundingClientRect();
+    const h = document.getElementById('hud-tutorial').getBoundingClientRect();
     return {
-      top: Math.max(0, t.bottom), bottom: Math.max(0, window.innerHeight - b.top),
+      top: Math.max(0, t.bottom, h.bottom), bottom: Math.max(0, window.innerHeight - b.top),
       left: 0, right: 0, dpr: window.devicePixelRatio || 1,
       chipFont: parseFloat(getComputedStyle(document.getElementById('hud-loc')).fontSize),
       tail: Math.max(0, window.innerHeight - l.right),
@@ -486,38 +545,46 @@ window.__Zona = {
     const stash = st.stash || [];
     const condition = Number(st.condition || 0);
     const dose = Number(st.dose || 0);
-    $('base-round').textContent = 'рейд ' + Number(st.round || 0);
+    $('base-round').textContent = 'после рейда ' + Number(st.round || 0);
+    $('raid-result').textContent = s.raidResult || '';
     $('base-message').textContent = s.saveError ? 'Ошибка сейва: ' + s.saveError : (s.baseMessage || '');
+    const locName = {dump:'Свалка',plant:'Завод',hospital:'Больница',epicenter:'Эпицентр'}[s.loc] || s.loc;
+    $('base-mission').textContent = 'ЦЕЛЬ РЕЙДА · ' + locName + ' · квота за рейд ' + Math.round(s.quota || 0) + ' ₽. Вынести предмет последнего кольца. Лут оплачивает лечение и улучшения; смерть не забирает склад и деньги.';
     $('base-stats').innerHTML = [
-      '<div class="stat">Деньги: <b>' + money + ' ₽</b></div>',
-      '<div class="stat">Здоровье: <b>' + Math.round(s.hp || 100) + '/' + Number(m.conditionMax || 100) + ' HP</b></div>',
-      '<div class="stat">Доза: <b>' + dose + ' мЗв</b></div>',
-      '<div class="stat">Комплект: <b>' + condition + '/' + Number(m.conditionMax || 100) + '</b> · боевые тиры ' + esc((m.effectiveTiers || []).join('')) + '</div>',
+      '<div class="money">Деньги на руках<strong>' + money + ' ₽</strong></div>',
+      '<div class="stat">Доза: <b>' + dose + ' мЗв</b> · лечение сейчас ' + (dose * Number(m.doseCost || 0)) + ' ₽</div>',
+      '<div class="stat">Комплект: <b>' + condition + '/' + Number(m.conditionMax || 100) + '</b> · ниже 40 защита тира падает</div>',
       '<div class="stat">Боезапас: <b>' + Number(st.ammo || 0) + '</b> патр. · <b>' + Number(st.medkits || 0) + '</b> апт.</div>',
-      '<div class="stat">Номер цикла цен: <b>' + Number(st.round || 0) + '</b> · спрос ×' + Number(m.priceFactor || 1).toFixed(2) + '</div>',
     ].join('');
     $('stash-summary').textContent = Number(m.stashKg || 0).toFixed(1) + ' / ' + Number(m.stashCap || 60) + ' кг · номинал ' + Number(m.stashValue || 0) + ' ₽';
     $('stash-list').innerHTML = stash.map((it) => '<li>' + esc(it.id) + ' · ' + Number(it.value || 0) + ' ₽ · ' + Number(it.kg || 0).toFixed(1) + ' кг · ' + esc(it.from) + '</li>').join('') || '<li>Склад пуст</li>';
     const offers = m.axes || [];
-    $('upgrade-list').innerHTML = offers.map((a) => {
+    const actionRow = (id, title, detail, cost, available, emptyLabel = '') => {
+      if (emptyLabel) return '<div class="upgrade"><div><b>' + title + '</b><div class="muted">' + detail + '</div></div><b>' + emptyLabel + '</b></div>';
+      const short = Math.max(0, cost - money);
+      const disabled = !available || money < cost || !!s.saveError;
+      const label = disabled ? '🔒 не хватает ' + short + ' ₽' : 'Купить · ' + cost + ' ₽';
+      return '<div class="upgrade"><div><b>' + title + '</b><div class="muted">' + detail + '</div></div><button class="btn" data-meta-act="' + id + '"' + (disabled ? ' disabled' : '') + '>' + label + '</button></div>';
+    };
+    const upgradeRows = offers.map((a) => {
       const maxed = Number(a.cost) < 0;
       const disabled = maxed || money < Number(a.cost) || !!s.saveError;
-      const effect = Number(a.value).toFixed(1) + ' ' + esc(a.unit);
+      const effect = Number(a.value).toFixed(1) + ' ' + esc(a.unit).replaceAll('HP', 'здоровья');
+      const effectText = esc(a.effect).replaceAll('HP', 'здоровья');
       return '<div class="upgrade"><div><b>' + esc(a.name) + '</b> · тир ' + Number(a.tier) + '/' + Number(a.max) +
-        '<div class="muted">' + effect + ' · ' + esc(a.effect) + '</div></div>' +
+        '<div class="muted">' + effect + ' · ' + effectText + '</div></div>' +
         '<button class="btn" data-meta-act="upgrade" data-meta-arg="' + esc(a.id) + '"' + (disabled ? ' disabled' : '') +
-        '>' + (maxed ? 'Макс.' : Number(a.cost) + ' ₽ · купить') + '</button></div>';
+        '>' + (maxed ? '✓ Макс.' : money < Number(a.cost) ? '🔒 не хватает ' + (Number(a.cost) - money) + ' ₽' : 'Купить · ' + Number(a.cost) + ' ₽') + '</button></div>';
     }).join('');
     const repairCost = Math.max(0, Number(m.conditionMax || 100) - condition) * Number(m.repairCost || 0);
+    const serviceRows = [
+      dose > 0 ? actionRow('heal', 'Лечение дозы', dose + ' мЗв → 0 · снизить риск в следующем рейде', dose * Number(m.doseCost || 0), true) : actionRow('', 'Лечение дозы', 'доза уже на нуле', 0, false, 'не требуется'),
+      repairCost > 0 ? actionRow('repair', 'Ремонт комплекта', 'восстановить защиту', repairCost, true) : actionRow('', 'Комплект', 'прочность ' + condition + '/' + Number(m.conditionMax || 100), 0, false, '✓ комплект целый'),
+      actionRow('ammo', 'Патроны', Number(m.ammoPackRounds || 12) + ' шт.', Number(m.ammoPackPrice || 36), true),
+      actionRow('medkit_buy', 'Аптечка', 'лечение в рейде', Number(m.medkitPrice || 20), true),
+    ].join('');
+    $('upgrade-list').innerHTML = upgradeRows + serviceRows;
     $('btn-base-sell').disabled = stash.length === 0 || !!s.saveError;
-    $('btn-base-heal').textContent = 'Вылечить дозу · ' + dose * Number(m.doseCost || 0) + ' ₽';
-    $('btn-base-heal').disabled = dose <= 0 || money < dose * Number(m.doseCost || 0) || !!s.saveError;
-    $('btn-base-repair').textContent = 'Ремонт комплекта · ' + repairCost + ' ₽';
-    $('btn-base-repair').disabled = repairCost <= 0 || money < repairCost || !!s.saveError;
-    $('btn-base-ammo').textContent = 'Патроны · ' + Number(m.ammoPackRounds || 12) + ' шт / ' + Number(m.ammoPackPrice || 36) + ' ₽';
-    $('btn-base-ammo').disabled = money < Number(m.ammoPackPrice || 36) || !!s.saveError;
-    $('btn-base-medkit').textContent = 'Аптечка · ' + Number(m.medkitPrice || 20) + ' ₽';
-    $('btn-base-medkit').disabled = money < Number(m.medkitPrice || 20) || !!s.saveError;
     $('btn-base-raid').disabled = !!s.saveError;
     $('base-location').value = s.loc || 'dump';
   },
